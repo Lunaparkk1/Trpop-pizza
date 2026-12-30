@@ -5,276 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>trpop pizza</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body { margin: 0; background: #f4f4f5; color: #18181b; }
-    .app { max-width: 920px; margin: 16px auto; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 16px; }
-    .top { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; border-bottom: 1px solid #e4e4e7; padding-bottom: 12px; }
-    .stats { display: flex; gap: 12px; font-weight: 600; font-size: 14px; align-items: center; }
-    .stage { display: grid; grid-template-columns: 260px 1fr; gap: 16px; margin-top: 16px; }
-    .counter { background: #fafafa; border: 1px solid #e4e4e7; border-radius: 10px; padding: 12px; text-align: center; }
-    .counter img { width: 100%; height: 260px; object-fit: contain; background: #fff; border-radius: 8px; }
-    .bubble { margin-top: 10px; padding: 10px; background: #f4f4f5; border-radius: 8px; font-size: 14px; min-height: 54px; }
-    .choices { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
-    .panel { background: #fafafa; border: 1px solid #e4e4e7; border-radius: 10px; padding: 12px; }
-    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
-    button { padding: 8px 12px; border: 1px solid #d4d4d8; background: #fff; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    button:hover { background: #f4f4f5; }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f6f6f8; color: #222; padding: 20px; }
+    .wrap { max-width: 980px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 6px 24px rgba(0,0,0,0.06); }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #eee; padding-bottom: 14px; }
+    .stats { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+    button { border: 1px solid #ddd; background: #fff; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button:hover:not(:disabled) { background: #f0f0f4; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .tray { padding: 10px; background: #fff; border: 1px dashed #a1a1aa; border-radius: 8px; min-height: 46px; margin-bottom: 10px; }
-    .table-box { margin-top: 14px; padding: 12px; background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; display: none; gap: 12px; align-items: center; }
-    .table-box.active { display: flex; }
-    .table-box img { width: 72px; height: 72px; object-fit: contain; background: #fafafa; border-radius: 8px; }
-    .shop { margin-top: 16px; border-top: 1px solid #e4e4e7; padding-top: 12px; }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
-    .card { border: 1px solid #e4e4e7; border-radius: 8px; padding: 10px; background: #fafafa; }
-    .log { margin-top: 10px; font-size: 13px; color: #52525b; min-height: 20px; }
+    .grid { display: grid; grid-template-columns: 300px 1fr; gap: 18px; margin-top: 18px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .card { border: 1px solid #e7e7ec; border-radius: 12px; padding: 14px; background: #fcfcfd; }
+    .avatar { width: 100%; height: 280px; object-fit: cover; border-radius: 10px; background: #eee; }
+    .name { margin-top: 10px; font-size: 18px; font-weight: 700; text-align: center; }
+    .bubble { margin-top: 10px; background: #f2f3f7; padding: 12px; border-radius: 10px; min-height: 76px; font-size: 14px; line-height: 1.45; }
+    .talk-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tray { margin-top: 12px; border: 1px dashed #bbb; border-radius: 10px; padding: 12px; min-height: 54px; background: #fff; }
+    .log { margin-top: 10px; font-size: 13px; color: #555; min-height: 20px; }
+    .masa { margin-top: 14px; border: 1px solid #e5e5eb; border-radius: 10px; padding: 10px; display: flex; align-items: center; gap: 12px; background: #fff; }
+    .masa img { width: 46px; height: 60px; object-fit: cover; border-radius: 6px; }
+    .upgrades { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .upgrades { grid-template-columns: 1fr; } }
+    .up { border: 1px solid #e7e7ec; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="wrap">
     <div class="top">
-      <div><strong>trpop pizza</strong> — <span id="levelLabel">1. bolum</span></div>
+      <div id="baslik" style="font-weight:700; font-size:18px;">trpop pizza — 1. bolum</div>
       <div class="stats">
-        <div>para: <span id="money">0</span> tl</div>
-        <div>kalan: <span id="leftCount">0</span></div>
-        <button id="nextLevelBtn" disabled>2. bolume gec</button>
+        <span id="para">para: 0 tl</span>
+        <span id="kalan">kalan: 0</span>
+        <button id="nextBtn" disabled>sonraki bolum</button>
       </div>
     </div>
 
-    <div class="stage">
-      <div class="counter">
-        <img id="charImg" src="1798639552434.jpg" alt="musteri" />
-        <div id="charName" style="margin-top:8px;font-weight:700;">batu</div>
-        <div class="bubble" id="speech"></div>
-        <div class="choices" id="choices"></div>
-      </div>
-
-      <div class="panel">
-        <div><strong>tezgah</strong></div>
-        <div class="btns" id="prepBtns"></div>
-        <div class="tray" id="tray">bos</div>
-        <div class="btns">
-          <button id="clearBtn">temizle</button>
-          <button id="serveBtn">teslim et</button>
+    <div class="grid">
+      <div class="card">
+        <img id="img" class="avatar" src="batu.jpg" alt="karakter" />
+        <div id="isim" class="name">batu</div>
+        <div id="replik" class="bubble">...</div>
+        <div class="talk-row">
+          <button id="btnNe">ne?</button>
+          <button id="btnAcikla">acikla</button>
+          <button id="btnBahsis">bahsis iste</button>
         </div>
+      </div>
 
-        <div class="table-box" id="tableBox">
-          <img src="1798639413134.jpg" alt="hilal" />
-          <img src="1798639277172.jpg" alt="zoktay" />
-          <div>
-            <div><strong>masa servisi</strong></div>
-            <div style="font-size:13px;color:#52525b;">oturan hilal ve zoktay siparisi bekliyo</div>
-          </div>
+      <div class="card">
+        <div style="font-weight:700;">tezgah</div>
+        <div class="talk-row" id="malzemeler"></div>
+        <div id="tezgah" class="tray">bos</div>
+        <div class="talk-row">
+          <button id="temizleBtn">temizle</button>
+          <button id="teslimBtn">teslim et</button>
         </div>
-
-        <div class="log" id="log"></div>
+        <div id="masaBox" class="masa" style="display:none;"></div>
+        <div id="log" class="log"></div>
       </div>
     </div>
 
-    <div class="shop">
-      <strong>dukkan gelistirme (sade)</strong>
-      <div class="shop-grid" id="shopGrid"></div>
-    </div>
-  </div>
+    <div style="margin-top:18px; font-weight:700;">dukkan gelistirme (sade)</div>
+    <div class="upgrades">
+      <div class="up">
+        <div><b>hizli firin (+15 tl/servis)</b><br>80 tl</div>
+        <button class="buyBtn" data-cost="80" data-bonus="15" data-name="hizli firin">
 
-  <script>
-    const LEVELS = {
-      1: [
-        { id: 'batu', name: 'batu', img: '1798639552434.jpg', speech: 'sucuklu pizza istiyorum yapar mısınız?', order: ['hamur', 'sos', 'kasar', 'sucuk'], reward: 40 },
-        { id: 'arda', name: 'arda', img: '1798639503935.jpg', speech: 'bana kaşarlı pizza yap', order: ['hamur', 'sos', 'kasar'], reward: 30 },
-        { id: 'mina', name: 'mina', img: '1798639368341.jpg', speech: 'bana sucuklu mantarlı pizza yapar mısın fıstığım?', order: ['hamur', 'sos', 'kasar', 'sucuk', 'mantar'], reward: 55 },
-        {
-          id: 'sueda', name: 'sueda', img: '1798639459801.jpg', speech: 'selam nasılsın', reward: 75,
-          choices: [
-            { label: 'sanane?', reply: 'peki', action: 'leave' },
-            { label: 'iyiyim sen nasılsın?', reply: 'bende iyiyim bana sosisli mantarlı sucuklu kaşarlı bir pizza yap', action: 'order', order: ['hamur', 'sos', 'kasar', 'sosis', 'mantar', 'sucuk'] }
-          ]
-        },
-        {
-          id: 'hilal', name: 'hilal', img: '1798639413134.jpg',
-          speech: 'selam güzelim bu gün zoktay bana çok trip attı ona bir pizza almak istiyorum sucuklu olsun',
-          order: ['hamur', 'sos', 'kasar', 'sucuk'], reward: 50, tableDuo: true
-        },
-        { id: 'esin', name: 'esin', img: '1798639316793.jpg', speech: 'bana sadece bir kahve ver', order: ['kahve'], reward: 25 }
-      ],
-      2: [
-        { id: 'batu2', name: 'batu', img: '1798639552434.jpg', speech: '2. bolumde de sucuklu alayim bu sefer hizli olsun', order: ['hamur', 'sos', 'kasar', 'sucuk'], reward: 50 },
-        { id: 'mina2', name: 'mina', img: '1798639368341.jpg', speech: 'fıstığım mantarli sucuklu + kahve yapar misin', order: ['hamur', 'sos', 'kasar', 'sucuk', 'mantar', 'kahve'], reward: 70 },
-        { id: 'esin2', name: 'esin', img: '1798639316793.jpg', speech: 'yine sadece bir kahve', order: ['kahve'], reward: 35 }
-      ]
-    };
-
-    const END_OF_LEVEL_CAMEOS = {
-      1: {
-        name: 'lidya',
-        img: '1798639229823.jpg',
-        speech: '1. Bölüm bitti bakalım 2. Bölümde bu kadar kolay olcak? mı',
-        delayMs: 2200
-      }
-    };
-
-    const PREP_ITEMS = ['hamur', 'sos', 'kasar', 'sucuk', 'mantar', 'sosis', 'kahve'];
-
-    const upgrades = [
-      { id: 'oven', title: 'hizli firin (+15 tl/servis)', cost: 80, bought: false, bonus: 15 },
-      { id: 'coffee', title: 'kahve makinesi (+20 tl/servis)', cost: 110, bought: false, bonus: 20 },
-      { id: 'counter', title: 'sade mermer tezgah (+25 tl/servis)', cost: 150, bought: false, bonus: 25 }
-    ];
-
-    let level = 1;
-    let queue = [];
-    let current = null;
-    let activeOrder = null;
-    let tray = [];
-    let money = 0;
-
-    const el = (id) => document.getElementById(id);
-
-    function bonusPerServe() {
-      return upgrades.filter(u => u.bought).reduce((a, b) => a + b.bonus, 0);
-    }
-
-    function loadLevel(lvl) {
-      level = lvl;
-      queue = [...(LEVELS[lvl] || [])];
-      el('levelLabel').textContent = `${lvl}. bolum`;
-      el('nextLevelBtn').disabled = true;
-      delete el('nextLevelBtn').dataset.cameoShown;
-      nextCustomer();
-    }
-
-    function nextCustomer() {
-      tray = [];
-      renderTray();
-      el('choices').innerHTML = '';
-      el('tableBox').classList.remove('active');
-
-      if (!queue.length) {
-        current = null;
-        activeOrder = null;
-        el('leftCount').textContent = 0;
-
-        const cameo = END_OF_LEVEL_CAMEOS[level];
-        if (cameo && !el('nextLevelBtn').dataset.cameoShown) {
-          el('nextLevelBtn').dataset.cameoShown = '1';
-          el('charImg').src = cameo.img;
-          el('charName').textContent = cameo.name;
-          el('speech').textContent = cameo.speech;
-          el('log').textContent = `${cameo.name} lafini birakip gitti`;
-          setTimeout(() => {
-            el('speech').textContent = `${level}. bolum bitti dukkani gelistirip siradaki bolume gec`;
-            if (LEVELS[level + 1]) el('nextLevelBtn').disabled = false;
-          }, cameo.delayMs);
-          return;
-        }
-
-        el('speech').textContent = `${level}. bolum bitti dukkani gelistirip siradaki bolume gec`;
-        if (LEVELS[level + 1]) el('nextLevelBtn').disabled = false;
-        return;
-      }
-
-      current = queue.shift();
-      el('leftCount').textContent = queue.length + 1;
-      el('charImg').src = current.img;
-      el('charName').textContent = current.name;
-      el('speech').textContent = current.speech;
-
-      if (current.tableDuo) el('tableBox').classList.add('active');
-
-      if (current.choices) {
-        activeOrder = null;
-        current.choices.forEach(ch => {
-          const b = document.createElement('button');
-          b.textContent = ch.label;
-          b.onclick = () => {
-            el('speech').textContent = ch.reply;
-            el('choices').innerHTML = '';
-            if (ch.action === 'leave') {
-              el('log').textContent = 'sueda peki deyip gitti';
-              setTimeout(nextCustomer, 700);
-            } else {
-              activeOrder = ch.order;
-            }
-          };
-          el('choices').appendChild(b);
-        });
-      } else {
-        activeOrder = current.order;
-      }
-    }
-
-    function renderPrep() {
-      const box = el('prepBtns');
-      box.innerHTML = '';
-      PREP_ITEMS.forEach(item => {
-        const b = document.createElement('button');
-        b.textContent = item;
-        b.onclick = () => {
-          if (!tray.includes(item)) {
-            tray.push(item);
-            renderTray();
-          }
-        };
-        box.appendChild(b);
-      });
-    }
-
-    function renderTray() {
-      el('tray').textContent = tray.length ? tray.join(' + ') : 'bos';
-    }
-
-    function renderShop() {
-      const grid = el('shopGrid');
-      grid.innerHTML = '';
-      upgrades.forEach(u => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `<div><strong>${u.title}</strong></div><div style="margin:6px 0;">${u.cost} tl</div>`;
-        const b = document.createElement('button');
-        b.textContent = u.bought ? 'alindi' : 'satin al';
-        b.disabled = u.bought || money < u.cost;
-        b.onclick = () => {
-          if (money >= u.cost && !u.bought) {
-            money -= u.cost;
-            u.bought = true;
-            el('money').textContent = money;
-            el('log').textContent = `${u.title} alindi`;
-            renderShop();
-          }
-        };
-        card.appendChild(b);
-        grid.appendChild(card);
-      });
-    }
-
-    el('clearBtn').onclick = () => { tray = []; renderTray(); };
-
-    el('serveBtn').onclick = () => {
-      if (!current || !activeOrder) {
-        el('log').textContent = 'once diyalog secimini tamamla';
-        return;
-      }
-      const a = [...new Set(tray)].sort().join(',');
-      const b = [...new Set(activeOrder)].sort().join(',');
-      if (a === b) {
-        const earned = current.reward + bonusPerServe();
-        money += earned;
-        el('money').textContent = money;
-        el('log').textContent = current.tableDuo
-          ? `hilal ve zoktaya teslim edildi +${earned} tl`
-          : `${current.name} siparisini aldi +${earned} tl`;
-        renderShop();
-        setTimeout(nextCustomer, 650);
-      } else {
-        el('log').textContent = `malzeme tutmadi beklenen: ${activeOrder.join(', ')}`;
-      }
-    };
-
-    el('nextLevelBtn').onclick = () => loadLevel(level + 1);
-
-    renderPrep();
-    renderShop();
-    loadLevel(1);
-  </script>
-</body>
-</html>
